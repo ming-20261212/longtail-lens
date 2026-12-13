@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LongTail Lens — Solana's long tail, in one daily brief</title>
+<meta name="description" content="A daily data brief on Solana's long tail: narrative rotation, ecosystem movers and new-pool survival, powered by CoinGecko API and Solana onchain data.">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='38' cy='38' r='26' fill='none' stroke='%2314f195' stroke-width='10'/><line x1='58' y1='58' x2='90' y2='90' stroke='%239945ff' stroke-width='12' stroke-linecap='round'/></svg>">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="lens"></span> LongTail&nbsp;Lens</div>
+  <nav>
+    <a href="#brief">Daily brief</a><a href="#rotation">Narrative rotation</a>
+    <a href="#movers">Ecosystem movers</a><a href="#survival">Pool survival lab</a>
+    <a href="#method">Method</a>
+  </nav>
+  <button id="refreshBtn" class="btn ghost">↻ Refresh live data</button>
+</header>
+
+<section class="hero">
+  <p class="kicker">SOLANA · LONG TAIL · DAILY DATA BRIEF</p>
+  <h1>Thousands of Solana tokens launch.<br><span class="grad">Almost none survive.</span><br>We measure the ones that might.</h1>
+  <p class="sub">LongTail Lens turns CoinGecko market + onchain pool data and live Solana network stats into a
+  five-minute daily brief: which narratives are gaining share, which ecosystem tokens actually moved,
+  and whether today's new pools show signs of life — or of a rug.</p>
+  <div class="statstrip" id="statStrip"><div class="stat skeleton">Loading market data…</div></div>
+  <p class="freshness" id="freshness"></p>
+</section>
+
+<main>
+<section id="brief" class="card">
+  <div class="cardhead"><h2>📰 Today's brief <span class="tag">auto-written from live data</span></h2>
+    <div class="actions">
+      <button class="btn" id="copyThreadBtn">Copy X thread</button>
+      <button class="btn" id="downloadCardBtn">Download share card (PNG)</button>
+    </div></div>
+  <div id="briefBody" class="brief">Crunching numbers…</div>
+  <details class="threadbox"><summary>Preview the X thread</summary><pre id="threadPreview"></pre></details>
+</section>
+
+<section id="rotation" class="card">
+  <div class="cardhead"><h2>🧭 Narrative rotation</h2><span class="tag">CoinGecko categories · 24h</span></div>
+  <p class="note">Where is market share flowing? Solana-ecosystem and the narratives Solana tokens live in,
+  ranked by 24h market-cap change. Bar = share of the tracked set.</p>
+  <div id="rotationChart"></div>
+  <div class="tablewrap"><table id="rotationTable"></table></div>
+</section>
+
+<section id="movers" class="card">
+  <div class="cardhead"><h2>🚀 Solana ecosystem movers</h2>
+    <div class="actions"><label class="note">Window
+      <select id="moverWindow"><option value="24h">24h</option><option value="7d">7d</option><option value="30d">30d</option></select></label></div></div>
+  <p class="note">Top-100 Solana-ecosystem tokens by market cap, stablecoins and wrapped majors removed.
+  Turnover = 24h volume ÷ market cap — how much of the float actually traded.</p>
+  <div class="cols">
+    <div><h3 class="up">▲ Gainers</h3><div class="tablewrap"><table id="gainersTable"></table></div></div>
+    <div><h3 class="down">▼ Losers</h3><div class="tablewrap"><table id="losersTable"></table></div></div>
+  </div>
+  <div id="breadth"></div>
+</section>
+
+<section id="survival" class="card">
+  <div class="cardhead"><h2>🧪 New-pool survival lab</h2><span class="tag">CoinGecko onchain · Solana DEX pools</span></div>
+  <p class="note">Every trending Solana pool scored 0–100 for <em>signs of life</em>: real liquidity reserve,
+  age survived, unique traders, buy/sell balance, and volume that isn't just churn.
+  Red flags (thin reserve, FDV ≫ liquidity, one-sided flow) are called out, not hidden.
+  Click a pool address to inspect it on Solscan.</p>
+  <div id="survivalSummary"></div>
+  <div id="ageChart"></div>
+  <div class="tablewrap"><table id="poolTable"></table></div>
+</section>
+
+<section id="method" class="card">
+  <h2>🔬 Method &amp; honesty box</h2>
+  <div class="cols">
+    <div>
+      <h3>How CoinGecko API is used</h3>
+      <ul>
+        <li><code>/coins/categories</code> — narrative market caps &amp; 24h rotation</li>
+        <li><code>/coins/markets?category=solana-ecosystem</code> — movers, breadth, turnover</li>
+        <li><code>/onchain/networks/solana/trending_pools</code> + <code>new_pools</code> — pool reserve, FDV, trades, unique traders</li>
+        <li><code>/global</code> — total market context</li>
+      </ul>
+      <p>Works keyless on public rate limits; paste a free CoinGecko Demo key in the box below for higher limits.
+      If the API is unreachable or rate-limited, the app falls back to a labelled snapshot of real API responses — never invented numbers.</p>
+      <label class="note">CoinGecko Demo API key (stored only in your browser)
+        <input id="apiKeyInput" type="password" placeholder="CG-…" autocomplete="off"></label>
+      <button class="btn ghost" id="saveKeyBtn">Save key</button>
+    </div>
+    <div>
+      <h3>How Solana is used</h3>
+      <ul>
+        <li>All pool data is Solana DEX onchain data (network id <code>solana</code>)</li>
+        <li>Live network pulse via Solana JSON-RPC (<code>getRecentPerformanceSamples</code>, <code>getSlot</code>): TPS &amp; slot in the header strip</li>
+        <li>Every pool links to its Solscan account page for independent verification</li>
+      </ul>
+      <h3>Survival score (0–100)</h3>
+      <p>Reserve depth 30 · unique traders 20 · age survived 15 · buy/sell balance 15 ·
+      healthy volume/reserve 10 · FDV/reserve sanity 10. It is a triage heuristic, not a safety guarantee.</p>
+    </div>
+  </div>
+  <p class="note">Data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko API</a>.
+  Not financial advice. New pools are extremely risky; most go to zero.</p>
+</section>
+</main>
+
+<footer>Built for the Long Tail hackathon (Analytics, Data &amp; Media) · Data by CoinGecko · Solana onchain data via CoinGecko + Solana RPC</footer>
+<canvas id="shareCanvas" width="1200" height="675" hidden></canvas>
+<script src="app.js"></script>
+</body>
+</html>
